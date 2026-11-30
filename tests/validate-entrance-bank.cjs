@@ -15,6 +15,7 @@ let passageCount = 0;
 let failures = 0;
 for (const [index, q] of db.questions.entries()) {
   const where = 'Question #' + (index + 1);
+  if (!q || typeof q !== 'object' || Array.isArray(q)) { console.error(where + ': question must be an object'); failures++; continue; }
   if (!topicNames.has(q.topic)) { console.error(where + ': unknown topic: ' + q.topic); failures++; }
   else counts.set(q.topic, counts.get(q.topic) + 1);
   if (typeof q.q !== 'string' || !q.q.trim()) { console.error(where + ': missing prompt'); failures++; }
@@ -22,7 +23,7 @@ for (const [index, q] of db.questions.entries()) {
   if (prompts.has(normalized)) { console.error(where + ': duplicate prompt: ' + q.q); failures++; }
   prompts.add(normalized);
   const type = q.type || 'choice';
-  if (!(type in formats)) { console.error(where + ': unsupported type ' + type); failures++; }
+  if (!Object.hasOwn(formats, type)) { console.error(where + ': unsupported type ' + type); failures++; }
   else formats[type]++;
   if (type === 'choice') {
     if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(v => typeof v !== 'string' || !v.trim())) { console.error(where + ': choice must have four options'); failures++; }
