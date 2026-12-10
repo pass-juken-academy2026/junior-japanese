@@ -108,6 +108,22 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         }
       }
 
+      const storagePage = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+      try {
+        await storagePage.goto(route, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        const probeKey = '__pass_juken_storage_reload_probe__';
+        const probeValue = 'persist-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        await storagePage.evaluate(({ key, value }) => localStorage.setItem(key, value), { key: probeKey, value: probeValue });
+        await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+        const persisted = await storagePage.evaluate(key => localStorage.getItem(key), probeKey);
+        if (persisted !== probeValue) failures.push(rel + ': localStorage value did not survive page reload');
+        await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
+      } catch (e) {
+        failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
+      } finally {
+        await storagePage.close();
+      }
+
       const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
       const jsErrors = [];
       page.on('pageerror', e => jsErrors.push(e.stack || e.message));
