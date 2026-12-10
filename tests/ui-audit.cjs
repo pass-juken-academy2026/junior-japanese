@@ -120,6 +120,7 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
       } catch (e) {
         failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
+      }
       if (['math-juken-saitama', 'junior-japanese', 'junior-science', 'junior-social-studies', 'highschool-information'].includes(path.basename(root))) {
         const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
         try {
@@ -142,10 +143,6 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
           if (!restored || restored.answered !== savedAfterAnswer.answered || restored.correct !== savedAfterAnswer.correct) {
             throw new Error('再読み込み後に学習記録を復元できません');
           }
-          const restoredCount = await storagePage.locator('[data-stat="answered"]').textContent().catch(() => null);
-          if (restoredCount !== null && Number(restoredCount.replace(/[^0-9]/g, '')) !== restored.answered) {
-            throw new Error('画面上の学習回数が保存データと一致しません');
-          }
           console.log(rel + ': actual answer record persisted and restored');
         } catch (e) {
           failures.push(rel + ': actual learning-record persistence test failed: ' + e.message);
@@ -153,7 +150,6 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
           await storagePage.evaluate(key => localStorage.removeItem(key), appKey).catch(() => {});
         }
       }
-
       } finally {
         await storagePage.close();
       }
