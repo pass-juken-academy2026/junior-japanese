@@ -120,6 +120,40 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
       } catch (e) {
         failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
+      if (['math-juken-saitama', 'junior-japanese', 'junior-science', 'junior-social-studies', 'highschool-information'].includes(path.basename(root))) {
+        const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
+        try {
+          await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          const startButton = storagePage.locator('button:visible').filter({ hasText: /10問模擬テストを開始|最大10問の模擬テストを開始/ }).first();
+          if (!(await startButton.count())) throw new Error('模擬テスト開始ボタンが見つかりません');
+          await startButton.click();
+          const choice = storagePage.locator('.choices button:visible').first();
+          await choice.waitFor({ state: 'visible', timeout: 5000 });
+          await choice.click();
+          await storagePage.getByRole('button', { name: '解答・解説を見る' }).click();
+          const savedAfterAnswer = await storagePage.evaluate(key => {
+            try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+          }, appKey);
+          if (!savedAfterAnswer || savedAfterAnswer.answered < 1) throw new Error('回答後の学習回数が保存されていません');
+          await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+          const restored = await storagePage.evaluate(key => {
+            try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+          }, appKey);
+          if (!restored || restored.answered !== savedAfterAnswer.answered || restored.correct !== savedAfterAnswer.correct) {
+            throw new Error('再読み込み後に学習記録を復元できません');
+          }
+          const restoredCount = await storagePage.locator('[data-stat="answered"]').textContent().catch(() => null);
+          if (restoredCount !== null && Number(restoredCount.replace(/[^0-9]/g, '')) !== restored.answered) {
+            throw new Error('画面上の学習回数が保存データと一致しません');
+          }
+          console.log(rel + ': actual answer record persisted and restored');
+        } catch (e) {
+          failures.push(rel + ': actual learning-record persistence test failed: ' + e.message);
+        } finally {
+          await storagePage.evaluate(key => localStorage.removeItem(key), appKey).catch(() => {});
+        }
+      }
+
       } finally {
         await storagePage.close();
       }
