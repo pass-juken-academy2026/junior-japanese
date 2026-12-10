@@ -118,6 +118,32 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         const persisted = await storagePage.evaluate(key => localStorage.getItem(key), probeKey);
         if (persisted !== probeValue) failures.push(rel + ': localStorage value did not survive page reload');
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
+        if (rel === 'index.html') {
+          const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
+          await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          await storagePage.locator('[data-tab="6"]').click();
+          let choice = storagePage.locator('[data-mock] .choices button').first();
+          for (let attempt = 0; attempt < 5; attempt++) {
+            await storagePage.locator('[data-start]').click();
+            choice = storagePage.locator('[data-mock] .choices button').first();
+            if (await choice.count()) break;
+          }
+          await choice.waitFor({ state: 'visible', timeout: 5000 });
+          await choice.click();
+          await storagePage.locator('[data-mock] button.primary').click();
+          const savedState = await storagePage.evaluate(key => {
+            try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+          }, appKey);
+          if (!savedState || savedState.answered < 1) throw new Error('回答後の学習回数が保存されていません');
+          await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+          const restoredState = await storagePage.evaluate(key => {
+            try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+          }, appKey);
+          if (!restoredState || restoredState.answered !== savedState.answered || restoredState.correct !== savedState.correct) {
+            throw new Error('再読み込み後に学習記録を復元できません');
+          }
+          await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+        }
 
       } finally {
         await storagePage.close();
