@@ -47,6 +47,11 @@ for (const [index, q] of db.questions.entries()) {
   }
   if (typeof q.ex !== 'string' || !q.ex.trim()) { console.error(where + ': missing explanation'); failures++; }
 }
+const keriQuestion = db.questions.find(q => String(q.q || '').includes('この文で「いと」と「けり」が表す働き'));
+if (!keriQuestion || keriQuestion.options?.[keriQuestion.a] !== '「いと」は程度を強め、「けり」はここでは過去を表す。') {
+  console.error('The context-specific function of けり must be keyed as past tense in this narrative sentence.');
+  failures++;
+}
 for (const topic of db.topics) {
   const count = counts.get(topic.name) || 0;
   if (count < 2) { console.error('Topic "' + topic.name + '" has only ' + count + ' questions; minimum is 2'); failures++; }
