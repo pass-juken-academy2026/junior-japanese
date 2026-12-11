@@ -76,7 +76,7 @@
   const title = document.querySelector('h1')?.textContent || document.title || '模擬テスト';
   const questionText = mock.map((q, i) => {
     const passage = q.passage ? '【' + q.passage.title + '】\n' + q.passage.text + '\n' : '';
-    const options = Array.isArray(q.options) ? q.options.map((v, j) => String.fromCharCode(65 + j) + '. ' + String(v)).join('\n') : '解答欄：________________';
+    const options = q.type === 'fill' ? '解答欄：________________' : (Array.isArray(q.options) ? q.options.map((v, j) => String.fromCharCode(65 + j) + '. ' + String(v)).join('\n') : '解答欄：________________');
     return (i + 1) + '. ' + passage + String(q.q || '') + '\n' + options;
   }).join('\n\n');
   const answerText = mock.map((q, i) => {
