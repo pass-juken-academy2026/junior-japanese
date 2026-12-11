@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
+if (!html.includes("const options = q.type === 'fill' ? '解答欄：________________' : (Array.isArray(q.options)")) throw new Error('Fill-in questions must export as answer blanks, not multiple-choice options');
 const match = html.match(/const DB=(\{[\s\S]*?\}),key=/);
 if (!match) throw new Error('Could not locate DB JSON');
 const db = JSON.parse(match[1]);
