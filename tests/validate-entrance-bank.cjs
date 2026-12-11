@@ -22,6 +22,9 @@ for (const [index, q] of db.questions.entries()) {
   const normalized = String(q.q || '').replace(/\s+/g, ' ').trim().toLowerCase();
   if (prompts.has(normalized)) { console.error(where + ': duplicate prompt: ' + q.q); failures++; }
   prompts.add(normalized);
+  if (!['基礎', '標準', '応用'].includes(q.difficulty)) { console.error(where + ': difficulty must be 基礎, 標準, or 応用'); failures++; }
+  const statedAnswer = String(q.ex || '').match(/正解は([A-D])/);
+  if (statedAnswer && Number(q.a) !== statedAnswer[1].charCodeAt(0) - 65) { console.error(where + ': explanation answer label does not match answer index'); failures++; }
   const type = q.type || 'choice';
   if (!Object.hasOwn(formats, type)) { console.error(where + ': unsupported type ' + type); failures++; }
   else formats[type]++;
@@ -53,6 +56,8 @@ if (nonzero.length < 3 || Math.max(...answerPositions) - Math.min(...answerPosit
   failures++;
 }
 console.log('Topics: ' + db.topics.length + '; questions: ' + db.questions.length);
+const difficultyCounts = db.questions.reduce((counts, q) => { const key = q.difficulty || '(missing)'; counts[key] = (counts[key] || 0) + 1; return counts; }, {});
+console.log('Difficulty: ' + JSON.stringify(difficultyCounts));
 console.log('Formats: ' + JSON.stringify(formats) + '; passage-linked: ' + passageCount);
 console.log('Choice answer positions A-D: ' + answerPositions.join(', '));
 for (const [name, count] of counts) console.log(' - ' + name + ': ' + count);
