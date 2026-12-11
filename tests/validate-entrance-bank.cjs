@@ -31,7 +31,7 @@ for (const [index, q] of db.questions.entries()) {
   else formats[type]++;
   if (type === 'choice') {
     if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(v => typeof v !== 'string' || !v.trim())) { console.error(where + ': choice must have four options'); failures++; }
-    if (Array.isArray(q.options) && new Set(q.options.map(v => String(v).normalize('NFKC').replace(/\\s+/g, '').toLowerCase())).size !== q.options.length) { console.error(where + ': choice options must be unique'); failures++; }
+    if (Array.isArray(q.options) && new Set(q.options.map(v => String(v).normalize('NFKC').replace(/\s+/g, '').toLowerCase())).size !== q.options.length) { console.error(where + ': choice options must be unique'); failures++; }
     if (!Number.isInteger(q.a) || !Array.isArray(q.options) || q.a < 0 || q.a >= q.options.length) { console.error(where + ': invalid choice answer index'); failures++; }
     else answerPositions[q.a]++;
   } else if (type === 'tf') {
@@ -39,7 +39,7 @@ for (const [index, q] of db.questions.entries()) {
     if (![0,1].includes(q.a)) { console.error(where + ': true/false answer must be 0 or 1'); failures++; }
   } else if (type === 'fill') {
     if (typeof q.answer !== 'string' || !q.answer.trim() || !Array.isArray(q.answers) || !q.answers.length) { console.error(where + ': fill needs an answer and accepted answers'); failures++; }
-    else if (!q.answers.some(value => String(value).normalize('NFKC').replace(/\\s+/g, '').toLowerCase() === q.answer.normalize('NFKC').replace(/\\s+/g, '').toLowerCase())) { console.error(where + ': canonical fill answer must be included in accepted answers'); failures++; }
+    else if (!q.answers.some(value => String(value).normalize('NFKC').replace(/\s+/g, '').toLowerCase() === q.answer.normalize('NFKC').replace(/\s+/g, '').toLowerCase())) { console.error(where + ': canonical fill answer must be included in accepted answers'); failures++; }
   }
   if (q.passage) {
     passageCount++;
