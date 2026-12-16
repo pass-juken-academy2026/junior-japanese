@@ -10,6 +10,12 @@ const topicNames = new Set(db.topics.map(t => t.name));
 if (topicNames.size !== db.topics.length) throw new Error('Topic names must be unique');
 const counts = new Map([...topicNames].map(name => [name, 0]));
 const prompts = new Set();
+const classicalCompletion = db.questions.find(q => String(q.q || '').includes('古文「花咲きぬ」'));
+if (!classicalCompletion || classicalCompletion.options?.[classicalCompletion.a] !== '完了の意味を表す。' || !String(classicalCompletion.ex || '').includes('連用形に接続する')) {
+  console.error('Classical auxiliary ぬ regression.');
+  failures++;
+}
+
 const formats = {choice:0, tf:0, fill:0};
 const answerPositions = [0,0,0,0];
 let passageCount = 0;
