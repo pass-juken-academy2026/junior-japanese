@@ -121,6 +121,15 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         if (rel === 'index.html') {
           const appKey = 'pass-academy-pass-juken-academy2026/' + path.basename(root);
           await storagePage.evaluate(key => localStorage.removeItem(key), appKey);
+          await storagePage.locator('[data-pick]').first().click();
+          await storagePage.locator('#level-step').waitFor({ state: 'visible', timeout: 5000 });
+          await storagePage.locator('#method-step').waitFor({ state: 'visible', timeout: 5000 });
+          if (await storagePage.locator('select[data-topic]').isVisible()) throw new Error('分野選択がカードとselectで二重表示されています');
+          for (const tabIndex of [1, 2, 3, 4, 5, 6, 7, 8]) {
+            await storagePage.locator('[data-tab="' + tabIndex + '"]').click();
+            const active = await storagePage.locator('[data-panel="' + tabIndex + '"]').evaluate(el => el.classList.contains('active'));
+            if (!active) throw new Error('学習方法 MENU ' + tabIndex + ' が開きません');
+          }
           await storagePage.locator('[data-tab="6"]').click();
           let choice = storagePage.locator('[data-mock] .choices button').first();
           for (let attempt = 0; attempt < 5; attempt++) {
