@@ -20,6 +20,35 @@ const formats = {choice:0, tf:0, fill:0};
 const answerPositions = [0,0,0,0];
 let passageCount = 0;
 let failures = 0;
+const semanticRevisionChecks = [
+  ['意見文の構成', '主張を示し、その理由と具体例を挙げ、最後に主張をまとめる。'],
+  ['五十歩百歩', '多少の違いはあっても、本質的には大きな差がないこと。'],
+  ['「弟が本を読む」の「が」', '主語']
+];
+for (const [promptPart, answerPart] of semanticRevisionChecks) {
+  const q = db.questions.find(item => String(item.q || '').includes(promptPart));
+  if (!q || !q.options?.[q.a]?.includes(answerPart)) {
+    console.error('Semantic-overlap revision missing or answer mismatch: ' + promptPart);
+    failures++;
+  }
+}
+const audienceRecall = db.questions.find(q => String(q.q || '').includes('発表後、紗季は'));
+if (!audienceRecall || audienceRecall.type !== 'fill' || audienceRecall.answer !== 'みんなの顔' || !audienceRecall.ex.includes('先生のうなずきとは異なる')) {
+  console.error('Literature passage recall revision missing or incorrect.');
+  failures++;
+}
+const retiredPrompts = [
+  '紗季が発表を続けるきっかけになったのは、先生の',
+  '本文の内容を80字以内でまとめるとき',
+  '漢文の「温故知新」の意味',
+  '「空が静かだ」の「静かだ」の品詞'
+];
+for (const oldPrompt of retiredPrompts) {
+  if (db.questions.some(q => String(q.q || '').includes(oldPrompt))) {
+    console.error('Retired overlapping prompt remains: ' + oldPrompt);
+    failures++;
+  }
+}
 for (const [index, q] of db.questions.entries()) {
   const where = 'Question #' + (index + 1);
   if (!q || typeof q !== 'object' || Array.isArray(q)) { console.error(where + ': question must be an object'); failures++; continue; }
